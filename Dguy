@@ -1,0 +1,50 @@
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+local flying = false
+local speed = 50
+local bv, bg
+
+function startFlying()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    
+    local hrp = char.HumanoidRootPart
+    
+    bv = Instance.new("BodyVelocity")
+    bv.Velocity = Vector3.new(0,0,0)
+    bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+    bv.Parent = hrp
+    
+    bg = Instance.new("BodyGyro")
+    bg.CFrame = hrp.CFrame
+    bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bg.P = 9e4
+    bg.Parent = hrp
+    
+    flying = true
+    
+    task.spawn(function()
+        while flying do
+            task.wait()
+            local camera = workspace.CurrentCamera
+            bv.Velocity = camera.CFrame.LookVector * speed
+            bg.CFrame = camera.CFrame
+        end
+    end)
+end
+
+function stopFlying()
+    flying = false
+    if bv then bv:Destroy() end
+    if bg then bg:Destroy() end
+end
+
+-- สลับการบิน (กดเรียกใช้สคริปต์ซ้ำจะทำการเปิด/ปิด)
+if _G.IsFlying then
+    _G.IsFlying = false
+    stopFlying()
+else
+    _G.IsFlying = true
+    startFlying()
+end
